@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAN 30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14171F;
+    --card: #1E2230;
+    --card-hi: #262B3D;
+    --mango: #FFD23F;
+    --coral: #FF5F7E;
+    --mint: #6EE7B7;
+    --text: #F5F3EE;
+    --text-dim: #9AA0B4;
+    --border: #2E3348;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    padding:24px 16px 60px;
+    max-width:480px;
+    margin-inline:auto;
+  }
+  h1,h2,h3{font-family:'Fredoka',sans-serif;}
+
+  header{text-align:center; margin-bottom:24px;}
+  header h1{font-size:2rem; margin:0; font-weight:700; letter-spacing:-0.02em;}
+  header p{color:var(--text-dim); margin:6px 0 0; font-size:0.95rem;}
+
+  .rack{background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px; margin-bottom:20px;}
+  .rack-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;}
+  .rack-top .big{font-family:'Fredoka',sans-serif; font-size:1.6rem; font-weight:700; color:var(--mango);}
+  .rack-top .small{color:var(--text-dim); font-size:0.85rem;}
+  .plates{display:flex; gap:6px;}
+  .plate{flex:1; height:14px; border-radius:7px; background:var(--border); overflow:hidden; position:relative;}
+  .plate.filled{background:linear-gradient(90deg, var(--mango), var(--coral));}
+  .plate.current{background:var(--card-hi);}
+  .plate.current::after{content:''; position:absolute; inset:0; width:var(--fill,0%); background:linear-gradient(90deg, var(--mango), var(--coral)); border-radius:7px;}
+
+  .daytabs{display:flex; gap:6px; margin-bottom:10px; overflow-x:auto; padding-bottom:2px;}
+  .daytab{flex:1; min-width:44px; text-align:center; padding:8px 0; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text-dim); font-family:'Fredoka',sans-serif; font-weight:600; font-size:0.78rem; cursor:pointer;}
+  .daytab.active{background:var(--mango); border-color:var(--mango); color:#2A2100;}
+  .daytab.today::after{content:''; display:block; width:5px; height:5px; border-radius:50%; background:var(--coral); margin:4px auto 0;}
+  .daytab.active.today::after{background:#2A2100;}
+  .daylabel{text-align:center; color:var(--text-dim); font-size:0.8rem; margin-bottom:6px;}
+  .daysub{text-align:center; color:var(--text-dim); font-size:0.75rem; margin-bottom:16px;}
+
+  .exercise{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:10px; transition:border-color 0.2s;}
+  .exercise.done{border-color:var(--mint);}
+  .ex-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;}
+  .ex-top h3{margin:0; font-size:1rem; font-weight:600;}
+  .ex-top .note{color:var(--text-dim); font-size:0.82rem; margin-top:3px; line-height:1.4;}
+  .ex-target{font-size:0.78rem; color:var(--text-dim); white-space:nowrap; padding-top:2px; text-align:right;}
+
+  .sets{display:flex; gap:8px; flex-wrap:wrap;}
+  .set-box{width:42px; height:42px; border-radius:12px; border:2px solid var(--border); background:transparent; color:var(--text-dim); font-family:'Fredoka',sans-serif; font-weight:600; font-size:0.85rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.15s ease;}
+  .set-box:active{transform:scale(0.92);}
+  .set-box.checked{background:var(--mint); border-color:var(--mint); color:#0E1A15;}
+  .exercise.done .set-box.checked{background:var(--coral); border-color:var(--coral); color:#2A0E15;}
+
+  .warmup-row{display:flex; align-items:center; gap:10px; font-size:0.85rem; cursor:pointer;}
+  .warmup-row input{accent-color:var(--mint);}
+
+  .rest-msg{text-align:center; color:var(--text-dim); font-family:'Fredoka',sans-serif; font-weight:600; padding:40px 0;}
+
+  footer{text-align:center; margin-top:28px; color:var(--text-dim); font-size:0.8rem;}
+  .reset-btn{display:block; margin:18px auto 0; background:none; border:1px solid var(--border); color:var(--text-dim); padding:8px 16px; border-radius:100px; font-family:'Inter',sans-serif; font-size:0.78rem; cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SAN 30</h1>
+  <p id="weekLabel">Fat loss + strength · 5 days a week</p>
+</header>
+
+<div class="rack">
+  <div class="rack-top">
+    <span class="big" id="totalDone">0 / 0</span>
+    <span class="small">sets complete</span>
+  </div>
+  <div class="plates" id="plateRack"></div>
+</div>
+
+<div class="daytabs" id="dayTabs"></div>
+<div class="daylabel" id="dayLabel"></div>
+<div class="daysub" id="daySub"></div>
+
+<div id="dayExercises"></div>
+<div class="rest-msg" id="restMsg" style="display:none;"></div>
+
+<button class="reset-btn" id="resetBtn">Reset today's sets</button>
+
+<footer>svong6 · built for the grind</footer>
+
+<script>
+const EXERCISES = {
+  benchpress: { name: 'Bench press', note: 'Barbell or dumbbell. Strength focus, moderate reps, controlled tempo.', sets: 4, target: '8-10 reps' },
+  latpulldown: { name: 'Lat pulldowns', note: 'Wide grip, pull to upper chest, control the release.', sets: 3, target: '10-12 reps' },
+  shoulderpress: { name: 'Seated shoulder press', note: 'Dumbbell or machine, full range, no lower back arch.', sets: 3, target: '10 reps' },
+  assistedpullups: { name: 'Assisted pull-ups', note: 'Still building here, keep the band for now.', sets: 3, target: '6-8 reps' },
+  cablerow: { name: 'Seated cable rows', note: 'Squeeze shoulder blades together at the finish.', sets: 3, target: '10-12 reps' },
+  shouldertaps: { name: 'Plank shoulder taps', note: 'Tight plank, tap opposite shoulder without rocking the hips.', sets: 3, target: '30 sec' },
+
+  squats: { name: 'Barbell or goblet squats', note: 'Full depth, drive through the heels. Main strength lift for the day.', sets: 4, target: '8-10 reps' },
+  rdl: { name: 'Romanian deadlifts', note: 'Hinge at the hips, slight knee bend, feel it in the hamstrings.', sets: 3, target: '10 reps' },
+  lunges: { name: 'Walking lunges', note: 'Step long, drop the back knee toward the floor.', sets: 3, target: '10 each leg' },
+  legpress: { name: 'Leg press', note: 'Controlled tempo, full range without locking the knees.', sets: 3, target: '10-12 reps' },
+  calfraises: { name: 'Standing calf raises', note: 'Full stretch at the bottom, pause at the top.', sets: 3, target: '15 reps' },
+  hollowhold: { name: 'Hollow body hold', note: 'Lower back pressed to the floor, arms and legs extended.', sets: 3, target: '30 sec' },
+
+  inclinepush: { name: 'Incline dumbbell press', note: 'Upper chest focus, controlled on the way down.', sets: 3, target: '10 reps' },
+  inrows: { name: 'Inverted rows', note: 'Chest to the bar, body straight, squeeze at the top.', sets: 3, target: '10-12 reps' },
+  deadhang: { name: 'Dead hangs', note: 'Full grip hang from the bar, relax the shoulders down.', sets: 3, target: '20-30 sec' },
+  lateralraise: { name: 'Dumbbell lateral raises', note: 'Light weight, control the negative, no swinging.', sets: 3, target: '12-15 reps' },
+  bicepcurl: { name: 'Bicep curls', note: 'Elbows pinned to sides, full range.', sets: 3, target: '10-12 reps' },
+  benchdips: { name: 'Bench dips', note: 'Feet flat on the floor, elevate feet once easy.', sets: 3, target: '12 reps' },
+
+  splitsquat: { name: 'Bulgarian split squats', note: 'Back foot elevated, drive through the front heel.', sets: 3, target: '10 each leg' },
+  hipthrust: { name: 'Hip thrusts', note: 'Bar or bodyweight, squeeze glutes hard at the top.', sets: 4, target: '10-12 reps' },
+  stepups: { name: 'Step-ups', note: 'Use a box or bench, drive through the lead leg.', sets: 3, target: '10 each leg' },
+  sideplank: { name: 'Side planks', note: 'Hips lifted, hold each side.', sets: 3, target: '25 sec' },
+  bicyclecrunch: { name: 'Bicycle crunches', note: 'Slow and controlled, elbow to opposite knee.', sets: 3, target: '15 each side' },
+
+  circuitsquat: { name: 'Squat to press', note: 'Bodyweight or light dumbbells, keep moving.', sets: 3, target: '45 sec' },
+  circuitpush: { name: 'Push-ups', note: 'Full range, chest to the floor.', sets: 3, target: '45 sec' },
+  circuitrow: { name: 'Renegade rows', note: 'Plank position, row one arm at a time.', sets: 3, target: '45 sec' },
+  circuitlunge: { name: 'Jump lunges', note: 'Explosive switch, land soft.', sets: 3, target: '45 sec' },
+  circuitcardio: { name: 'Incline treadmill walk', note: 'Steady pace, elevated incline. Fat-loss finisher.', sets: 1, target: '12-15 min' }
+};
+
+const WARMUPS = {
+  upperA: ['Arm circles, 30 sec each direction', 'Band pull-aparts, 15 reps', 'Push-up to downward dog, 8 reps'],
+  lowerA: ['Leg swings, 10 each leg', 'Bodyweight good mornings, 10 reps', 'Walking high knees, 20 steps'],
+  upperB: ['Scapular shrugs on the bar, 10 reps', 'Band pull-aparts, 15 reps', 'Arm circles, 30 sec'],
+  lowerB: ['Leg swings, 10 each leg', 'Hip circles, 10 each direction', 'Bodyweight good mornings, 10 reps'],
+  conditioning: ['Jumping jacks, 45 sec', 'Dynamic lunges, 10 each leg', 'Arm swings, 30 sec']
+};
+
+// 0 = Sunday ... 6 = Saturday
+const WEEK_PLAN = {
+  0: { type: null, label: 'Rest day', sub: '', exercises: [] },
+  1: { type: 'upperA', label: 'Upper A', sub: 'Strength focus, push + pull', exercises: ['benchpress','latpulldown','shoulderpress','assistedpullups','cablerow','shouldertaps'] },
+  2: { type: 'lowerA', label: 'Lower A', sub: 'Strength focus, quads + hamstrings', exercises: ['squats','rdl','lunges','legpress','calfraises','hollowhold'] },
+  3: { type: null, label: 'Rest day', sub: '', exercises: [] },
+  4: { type: 'upperB', label: 'Upper B', sub: 'Pull emphasis + arms', exercises: ['inclinepush','inrows','deadhang','lateralraise','bicepcurl','benchdips'] },
+  5: { type: 'lowerB', label: 'Lower B', sub: 'Glute focus', exercises: ['splitsquat','hipthrust','stepups','sideplank','bicyclecrunch'] },
+  6: { type: 'conditioning', label: 'Conditioning', sub: 'Fat-loss circuit, 3 rounds + cardio finisher', exercises: ['circuitsquat','circuitpush','circuitrow','circuitlunge','circuitcardio'] }
+};
+
+const DAY_LABELS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const todayIdx = new Date().getDay();
+let selectedDay = todayIdx;
+
+function stateKeyFor(dayIdx){
+  const now = new Date();
+  const diff = dayIdx - now.getDay();
+  const target = new Date(now);
+  target.setDate(now.getDate() + diff);
+  return 'san30_sf_' + target.toISOString().slice(0,10);
+}
+function loadState(dayIdx){
+  try{ return JSON.parse(localStorage.getItem(stateKeyFor(dayIdx))) || {}; }
+  catch(e){ return {}; }
+}
+function saveState(dayIdx, state){
+  localStorage.setItem(stateKeyFor(dayIdx), JSON.stringify(state));
+}
+
+function buildDayTabs(){
+  const tabs = document.getElementById('dayTabs');
+  tabs.innerHTML = '';
+  DAY_LABELS.forEach((label, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'daytab' + (idx === selectedDay ? ' active' : '') + (idx === todayIdx ? ' today' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', ()=>{
+      selectedDay = idx;
+      buildDayTabs();
+      renderDay();
+    });
+    tabs.appendChild(btn);
+  });
+}
+
+function renderDay(){
+  const day = WEEK_PLAN[selectedDay];
+  const container = document.getElementById('dayExercises');
+  const restMsg = document.getElementById('restMsg');
+  container.innerHTML = '';
+
+  document.getElementById('dayLabel').textContent = day.label;
+  document.getElementById('daySub').textContent = day.sub;
+
+  if(day.exercises.length === 0){
+    restMsg.style.display = 'block';
+    restMsg.textContent = 'Rest day. Recovery is part of the program.';
+    document.getElementById('totalDone').textContent = '0 / 0';
+    buildPlateRack(0, 0);
+    return;
+  }
+  restMsg.style.display = 'none';
+
+  const state = loadState(selectedDay);
+  const warmupList = WARMUPS[day.type] || [];
+  if(!state.warmup) state.warmup = new Array(warmupList.length).fill(false);
+
+  if(warmupList.length){
+    const wu = document.createElement('div');
+    wu.className = 'exercise';
+    wu.innerHTML = `<div class="ex-top"><div><h3>Warm-up</h3></div></div>`;
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '8px';
+    warmupList.forEach((item, i)=>{
+      const row = document.createElement('label');
+      row.className = 'warmup-row';
+      row.style.color = state.warmup[i] ? 'var(--mint)' : 'var(--text-dim)';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!state.warmup[i];
+      cb.addEventListener('change', ()=>{
+        state.warmup[i] = cb.checked;
+        saveState(selectedDay, state);
+        renderDay();
+      });
+      row.appendChild(cb);
+      const span = document.createElement('span');
+      span.textContent = item;
+      row.appendChild(span);
+      wrap.appendChild(row);
+    });
+    wu.appendChild(wrap);
+    container.appendChild(wu);
+  }
+
+  let totalSets = 0, doneSets = 0;
+
+  day.exercises.forEach(exId=>{
+    const ex = EXERCISES[exId];
+    const n = ex.sets;
+    if(!state[exId]) state[exId] = new Array(n).fill(false);
+    totalSets += n;
+
+    const exDone = state[exId].every(Boolean);
+    if(exDone) doneSets += n; else doneSets += state[exId].filter(Boolean).length;
+
+    const exEl = document.createElement('div');
+    exEl.className = 'exercise' + (exDone ? ' done' : '');
+    exEl.innerHTML = `
+      <div class="ex-top">
+        <div>
+          <h3>${ex.name}</h3>
+          <div class="note">${ex.note}</div>
+        </div>
+        <div class="ex-target">${n} sets<br>${ex.target}</div>
+      </div>
+      <div class="sets"></div>
+    `;
+    const setsEl = exEl.querySelector('.sets');
+    for(let i=0;i<n;i++){
+      const b = document.createElement('button');
+      b.className = 'set-box' + (state[exId][i] ? ' checked' : '');
+      b.textContent = i+1;
+      b.addEventListener('click', ()=>{
+        state[exId][i] = !state[exId][i];
+        saveState(selectedDay, state);
+        renderDay();
+      });
+      setsEl.appendChild(b);
+    }
+    container.appendChild(exEl);
+  });
+
+  document.getElementById('totalDone').textContent = `${doneSets} / ${totalSets}`;
+  buildPlateRack(totalSets, doneSets);
+}
+
+function buildPlateRack(totalSets, done){
+  const rack = document.getElementById('plateRack');
+  rack.innerHTML = '';
+  for(let i=0;i<totalSets;i++){
+    const p = document.createElement('div');
+    p.className = 'plate';
+    if(i < done) p.classList.add('filled');
+    else if(i === done){ p.classList.add('current'); p.style.setProperty('--fill','35%'); }
+    rack.appendChild(p);
+  }
+}
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm("Reset today's checkmarks?")){
+    const day = WEEK_PLAN[selectedDay];
+    if(day.exercises.length === 0) return;
+    const warmupList = WARMUPS[day.type] || [];
+    const state = { warmup: new Array(warmupList.length).fill(false) };
+    day.exercises.forEach(exId => state[exId] = new Array(EXERCISES[exId].sets).fill(false));
+    saveState(selectedDay, state);
+    renderDay();
+  }
+});
+
+buildDayTabs();
+renderDay();
+</script>
+
+</body>
+</html>
